@@ -61,7 +61,7 @@ final class Novedades
  }
  public function procesar(?int $campana=null):int {
   if(!(int)$this->db->query("SELECT GET_LOCK('ecap_novedades_envio',0)")->fetchColumn())return 0;
-  $enviados=0;
+  $enviados=0;$mail=null;$smtp=null;
   try{
    // Recuperar aceptación duradera incluso si se perdió el cierre del proceso.
    $this->db->exec("UPDATE novedades_destinatarios d JOIN novedades_intentos i ON i.id=(SELECT MAX(x.id) FROM novedades_intentos x WHERE x.destinatario_id=d.id) SET d.estado='enviado',d.enviado_en=i.iniciado_en,d.motivo=NULL WHERE d.estado='enviando' AND i.fase='aceptado'");
@@ -77,10 +77,14 @@ final class Novedades
     $claim=$this->db->prepare("UPDATE novedades_destinatarios SET estado='enviando',motivo=NULL WHERE id=? AND estado='pendiente'");$claim->execute([$r['id']]);if(!$claim->rowCount())continue;
     $message='<novedad-'.bin2hex(random_bytes(16)).'@ecap.com.ar>';
     $this->db->prepare('INSERT INTO novedades_intentos(destinatario_id,message_id) VALUES(?,?)')->execute([$r['id'],$message]);$intento=(int)$this->db->lastInsertId();
-    $smtp=null;
     try{
-     $mail=MailTransport::create();$mail->Timeout=15;$mail->MessageID=$message;
-     if(!Environment::isLocal()){$smtp=new NovedadSMTP($this->db,$intento);$smtp->Timeout=15;$smtp->Timelimit=20;$mail->setSMTPInstance($smtp);}
+     if($mail===null){
+      $mail=MailTransport::create();$mail->Timeout=15;$mail->SMTPKeepAlive=true;
+      if(!Environment::isLocal()){$smtp=new NovedadSMTP($this->db,$intento);$smtp->Timeout=15;$smtp->Timelimit=20;$mail->setSMTPInstance($smtp);}
+     }
+     // Un mensaje individual por persona; reutilizar únicamente la conexión.
+     $mail->clearAllRecipients();$mail->MessageID=$message;
+     $smtp?->iniciarIntento($intento);
      $mail->addAddress($r['email']);$mail->Subject=$r['asunto'];$mail->isHTML(true);
      $mail->Body=str_replace('__BAJA_TOKEN__',$r['token'],$r['contenido']);
      $mail->AltBody=html_entity_decode(strip_tags(str_replace(['</p>','<br>'],"\n",preg_replace('~<style\b[^>]*>.*?</style>~is','',$mail->Body))),ENT_QUOTES,'UTF-8')."\nDejar de recibir novedades: https://ecap.com.ar/novedades/baja.php?token=".$r['token'];
@@ -100,7 +104,9 @@ final class Novedades
    }
    $this->db->exec("UPDATE novedades_campanas c SET estado='completada' WHERE estado='en_cola' AND NOT EXISTS(SELECT 1 FROM novedades_destinatarios d WHERE d.campana_id=c.id AND d.estado IN ('pendiente','enviando'))");
    return $enviados;
-  }finally{$this->db->query("SELECT RELEASE_LOCK('ecap_novedades_envio')");}
+  }finally{
+   try{$mail?->smtpClose();}finally{$this->db->query("SELECT RELEASE_LOCK('ecap_novedades_envio')");}
+  }
  }
 }
 
@@ -108,6 +114,9 @@ final class NovedadSMTP extends \PHPMailer\PHPMailer\SMTP
 {
  public string $fase='conectando';public ?int $codigo=null;public bool $aceptado=false;
  public function __construct(private PDO $db,private int $intento){}
+ public function iniciarIntento(int $intento):void {
+  $this->intento=$intento;$this->fase='conectando';$this->codigo=null;$this->aceptado=false;
+ }
  protected function sendCommand($command,$commandstring,$expect){
   $fase=match($command){'AUTH','Username','Password','User & Password'=>'autenticando','RCPT TO'=>'destinatario','DATA'=>'transmitiendo','DATA END'=>'esperando_aceptacion',default=>null};
   if($fase){$this->fase=$fase;$this->codigo=null;$this->registrar();}
