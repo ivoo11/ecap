@@ -55,9 +55,17 @@ final class Novedades
  public function resultados(int $id):array {$q=$this->db->prepare('SELECT d.*,p.nombre,p.apellido,i.fase AS ultima_fase,i.codigo AS smtp_codigo,i.iniciado_en AS ultimo_intento FROM novedades_destinatarios d JOIN personas p ON p.id=d.persona_id LEFT JOIN novedades_intentos i ON i.id=(SELECT MAX(x.id) FROM novedades_intentos x WHERE x.destinatario_id=d.id) WHERE campana_id=? ORDER BY d.id');$q->execute([$id]);return $q->fetchAll(PDO::FETCH_ASSOC);}
  public function pausar(int $campana):void {$this->db->prepare("UPDATE novedades_campanas SET estado='pausada' WHERE id=? AND estado='en_cola'")->execute([$campana]);}
  public function continuar(int $campana):void {$this->db->prepare("UPDATE novedades_campanas SET estado='en_cola' WHERE id=? AND estado='pausada'")->execute([$campana]);}
- public function reintentar(int $campana,int $id):void {
-  $this->db->prepare("UPDATE novedades_destinatarios SET estado='pendiente' WHERE id=? AND campana_id=? AND estado='error'")->execute([$id,$campana]);
-  $this->db->prepare("UPDATE novedades_campanas SET estado='en_cola' WHERE id=? AND estado='completada'")->execute([$campana]);
+ public function reintentar(int $campana,int $id,bool $confirmarIncierto=false):void {
+  $q=$this->db->prepare("SELECT estado FROM novedades_destinatarios WHERE id=? AND campana_id=?");$q->execute([$id,$campana]);
+  if($q->fetchColumn()==='revision'&&!$confirmarIncierto)throw new DomainException('Confirmá el posible duplicado antes de reenviar un intento sin resultado.');
+  $estados=$confirmarIncierto?"('error','revision')":"('error')";
+  $this->db->beginTransaction();
+  try{
+   $q=$this->db->prepare("UPDATE novedades_destinatarios SET estado='pendiente',motivo=NULL WHERE id=? AND campana_id=? AND estado IN ".$estados);$q->execute([$id,$campana]);
+   if(!$q->rowCount())throw new DomainException('Este correo ya cambió de estado. Actualizá el listado.');
+   $this->db->prepare("UPDATE novedades_campanas SET estado='en_cola' WHERE id=? AND estado='completada'")->execute([$campana]);
+   $this->db->commit();
+  }catch(Throwable $e){$this->db->rollBack();throw $e;}
  }
  public function procesar(?int $campana=null):int {
   if(!(int)$this->db->query("SELECT GET_LOCK('ecap_novedades_envio',0)")->fetchColumn())return 0;
