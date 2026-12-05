@@ -528,7 +528,8 @@ INSERT INTO tipos_actividad (nombre, slug) VALUES
 ('Curso', 'curso'),
 ('Seminario', 'seminario'),
 ('Jornada', 'jornada'),
-('Conferencia', 'conferencia');
+('Conferencia', 'conferencia'),
+('Conversatorio', 'conversatorio');
 
 
 INSERT INTO ambitos_profesionales (nombre, slug) VALUES

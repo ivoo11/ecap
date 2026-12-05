@@ -60,7 +60,7 @@ declare(strict_types=1);
                 class="admin-nav__item <?= $pageSection === 'actividades' ? 'is-active' : '' ?>"
                 <?= $pageSection === 'actividades' ? 'aria-current="page"' : '' ?>
             >
-                Capacitaciones
+                Actividades
             </a>
 
             <span class="admin-nav__item is-disabled">
