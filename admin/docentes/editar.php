@@ -88,9 +88,20 @@ require __DIR__ . '/../includes/header.php';
 <?php if ($personaExistente): ?><div id="docente-vinculacion-fallback"><p><?= AdminForm::escape($personaExistente['nombre'].' '.$personaExistente['apellido']) ?> ya está registrado con este DNI.</p><p><label><input type="checkbox" name="vincular" value="<?= (int)$personaExistente['id'] ?>" required> Vincular esa persona conservando sus datos existentes.</label></p></div><?php endif; ?>
 <div class="activity-editor-field"><label for="bio">Biografía</label><textarea id="bio" name="bio" rows="7"><?= AdminForm::escape($valores['bio']) ?></textarea></div>
 <?php if (!empty($docente['foto'])): ?><p><a href="<?= AdminForm::escape(PublicImage::url('docentes', $docente['foto'])) ?>" target="_blank" rel="noopener">Ver foto actual</a></p><p><label><input type="checkbox" name="quitar_foto" value="1"> Quitar foto del perfil</label></p><?php endif; ?>
-<div class="activity-editor-field"><label for="foto">Foto (JPG, PNG o WebP, hasta 2 MB)</label><input id="foto" type="file" name="foto" accept="image/jpeg,image/png,image/webp"><p>Si hay un error al guardar, seleccioná el archivo nuevamente.</p></div>
+<style>
+.docente-crop{max-width:400px;margin:20px 0;font-size:16px}.docente-crop[hidden]{display:none}.docente-crop canvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:1;border-radius:50%;background:#eef1f4;touch-action:none;cursor:grab;margin:16px auto;box-shadow:0 0 0 2px #dce2e8}.docente-crop canvas:active{cursor:grabbing}.docente-crop canvas:focus-visible{outline:3px solid #204c69;outline-offset:5px}.docente-crop input[type=range]{width:100%;min-height:44px;padding:0}.docente-crop label{display:block}.docente-crop p{font-size:16px;color:#586a79}
+</style>
+<div class="activity-editor-field"><label for="foto">Foto (JPG, PNG o WebP, hasta 2 MB)</label><input id="foto" type="file" name="foto" accept="image/jpeg,image/png,image/webp"></div>
+<div class="docente-crop" id="foto-encuadre" hidden data-current="<?= !empty($docente['foto']) ? AdminForm::escape(PublicImage::url('docentes', $docente['foto'])) : '' ?>">
+<p id="foto-ayuda">Mové la foto para encuadrarla. También podés usar las teclas de dirección.</p>
+<canvas id="foto-preview" width="400" height="400" tabindex="0" role="img" aria-label="Vista previa circular de la foto del docente" aria-describedby="foto-ayuda"></canvas>
+<label for="foto-zoom">Zoom</label><input id="foto-zoom" type="range" min="1" max="3" step="0.01" value="1">
+<button class="activity-action-secondary" type="button" id="foto-centrar">Centrar foto</button>
+<p>El encuadre se aplica al guardar el docente.</p>
+</div><p id="foto-status" role="status" aria-live="polite"></p>
 <p><label><input type="checkbox" name="activo" value="1" <?= $activo?'checked':'' ?>> Perfil activo</label></p><p>Un perfil inactivo deja de mostrarse en las actividades públicas.</p>
 </div><footer class="activity-editor-actions"><a class="activity-action-secondary" href="/admin/docentes/">Volver</a><button class="activity-action-primary" type="submit">Guardar docente</button></footer></section></form>
 </section>
 <?php if (!$docente): ?><script src="/assets/admin/js/docente-persona.js" defer></script><?php endif; ?>
+<script src="/assets/admin/js/docente-foto.js?v=1" defer></script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
