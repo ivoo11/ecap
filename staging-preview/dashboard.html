@@ -229,6 +229,40 @@
 #campus-ref .planner label{display:block;margin:14px 0}
 #campus-ref .mobile .mobile-nav{grid-row:4}
 #campus-ref .mobile.has-welcome .mobile-nav{grid-row:5}
+#campus-ref .shell.full-month>.agenda,#campus-ref .full-month .secondary-view>.section-title{display:none!important}
+#campus-ref .shell.full-month:not(.mobile)>.center{grid-column:2/-1}
+#campus-ref .planner{container-type:inline-size}
+#campus-ref .month-head,.dates-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#campus-ref .month-head{margin-bottom:18px}
+#campus-ref .month-head h1{font-size:23px;flex-basis:100%}
+#campus-ref .month-head details{margin-left:auto}
+#campus-ref .month-head details[open]{flex-basis:100%;padding:0 16px 16px;background:var(--past);border-radius:12px}
+#campus-ref .dates-nav button,#campus-ref .planner dialog form button{border:1px solid var(--edge);background:white;border-radius:10px;min-width:44px;height:44px;font-size:24px}
+#campus-ref .dates-nav button:nth-child(2){font-size:16px;padding:0 12px}
+#campus-ref .month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+#campus-ref .month-grid>strong{padding:12px 0;text-align:center;background:var(--past);font-weight:500}
+#campus-ref .month-day{background:white;border:0;padding:6px 0;display:flex;align-items:center;flex-direction:column;gap:6px;min-height:clamp(60px,9vh,100px);min-width:0}
+#campus-ref .month-day.outside{background:#f8fafc}
+#campus-ref .month-day span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+#campus-ref .month-day[aria-current] span{background:var(--navy);color:white}
+#campus-ref .month-day b{background:var(--navy);width:8px;height:8px;border-radius:50%;overflow:hidden;font-size:0}
+#campus-ref .month-day.scheduled{background:var(--upcoming)}
+#campus-ref .month-day.elapsed{background:var(--past)}
+#campus-ref .month-day.scheduled:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--navy);outline:none}
+#campus-ref .planner dialog{width:min(440px,94vw);border:none;border-radius:18px;padding:24px;color:var(--navy)}
+#campus-ref .planner dialog::backdrop{background:#0c294466}
+#campus-ref .planner dialog form{float:right}
+#campus-ref .planner dialog h2{padding:8px 0 18px;text-transform:capitalize}
+#campus-ref .planner dialog article{display:block;clear:both}
+#campus-ref .planner dialog time{display:none}
+@container (min-width:660px){
+#campus-ref .month-head h1{flex-basis:auto;font-size:28px;margin-right:16px}
+#campus-ref .month-day{align-items:stretch;text-align:left;padding:6px;min-height:clamp(104px,12vh,155px)}
+#campus-ref .month-day.scheduled{background:white}
+#campus-ref .month-day b{font-size:16px;width:auto;height:auto;border-radius:7px;padding:6px 8px;background:var(--upcoming);line-height:1.3}
+#campus-ref .month-day.elapsed b{background:var(--past)}
+#campus-ref .month-day em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-weight:400;overflow-wrap:anywhere}
+}
 </style>
 <script>
 (()=>{const r=document.getElementById('campus-ref'),shell=r.querySelector('.shell'),ov=r.querySelector('.overlay');let state={mode:'desktop',page:'Inicio',month:10,day:26},last;const homeSections=[...r.querySelectorAll('main>.welcome,main>.courses,main>.resources')];const secondary=r.querySelector('.secondary-view');function pinCourses(grid){
@@ -274,7 +308,7 @@ function aula(key){
  return `<article class="aula"><header><h1 tabindex="-1">Aula de ${a.title}</h1><p>${a.teacher?a.teacher+' · ':''}Online · ${total===1?'Encuentro único':total+' clases'}</p>${n<total?'<p><strong>Próximo encuentro · '+a.lessons[n][1]+' · 14:00 hs</strong></p>':cert}</header><div class="aula-grid"><div><div class="aula-tabs">${tabs.map((t,i)=>'<button data-tab="'+t+'" aria-pressed="'+(!i)+'">'+t+'</button>').join('')}</div><section data-panel="Contenido">${units}</section>${key==='ia'?'<section hidden data-panel="Materiales">'+material(3)+material(2)+'<button class="plain" data-open="grabacion">Ver grabaciones</button></section><section hidden data-panel="Avisos"><h2>Nuevo material de clase</h2><p>Ya podés consultar la guía de prueba digital para el 26 de noviembre.</p><button class="plain" data-tab="Materiales">Ver materiales</button></section>':''}<section hidden data-panel="Mi progreso">${progress}<h2>Asistencia y certificación</h2>${cert}</section></div><aside>${progress}</aside></div></article>`;
 }
 
-function page(){
+function page(){shell.classList.toggle('full-month',state.page==='Calendario');
  const inside=state.page==='Aula'&&!!aulas[state.course];
  shell.classList.toggle('in-aula',inside);
  const back=secondary.querySelector('[data-page]');
@@ -287,9 +321,49 @@ shell.classList.toggle('has-welcome',state.page==='Inicio');homeSections.forEach
  pinCourses(grid);const toggle=content.querySelector('[data-switch]');
  toggle.onclick=()=>{toggle.textContent=grid.classList.toggle('compact')?'Ver tarjetas':'Ver como lista';};
 }else if(state.page==='Materiales')content.innerHTML=resourceHTML;else if(state.page==='Certificados')content.innerHTML='<button class="resource material" data-open="certificado"><div><h3>Control y prevención del sumario administrativo</h3><p>Noviembre de 2026</p><span>Ver certificado</span></div></button>';else if(state.page==='Calendario'){
-content.innerHTML=`<div class="planner"><p>Agenda de ejemplo · 2026 · Hora argentina</p><details><summary>Suscribirme a toda la agenda</summary><a href="webcal://pruebas.ecap.com.ar/agenda-demo.ics">Calendario de Apple</a><p>En Google Calendar desde una computadora, elegí Otros calendarios, Desde URL y pegá este enlace.</p><input aria-label="URL de suscripción" readonly onclick="this.select()" value="https://pruebas.ecap.com.ar/agenda-demo.ics"></details><label>Mes <select><option value="202611">Noviembre</option><option value="202612">Diciembre</option></select></label><article data-fecha="20261105"><time>05 nov</time><div><button class="plain" data-aula="ia">Introducción a la inteligencia artificial</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Introducción a la inteligencia artificial&amp;dates=20261105T170000Z/20261105T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-0.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261112"><time>12 nov</time><div><button class="plain" data-aula="ia">Datos y decisiones públicas</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Datos y decisiones públicas&amp;dates=20261112T170000Z/20261112T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-1.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261119"><time>19 nov</time><div><button class="plain" data-aula="ia">Garantías y responsabilidad</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Garantías y responsabilidad&amp;dates=20261119T170000Z/20261119T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-2.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261120"><time>20 nov</time><div><button class="plain" data-aula="fin">El rol del sumario administrativo</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20El rol del sumario administrativo&amp;dates=20261120T170000Z/20261120T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-9.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261126"><time>26 nov</time><div><button class="plain" data-aula="ia">Prueba digital y uso de inteligencia artificial</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Prueba digital y uso de inteligencia artificial&amp;dates=20261126T170000Z/20261126T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-3.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261202"><time>02 dic</time><div><button class="plain" data-aula="control">Discrecionalidad administrativa y control</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Discrecionalidad administrativa y control&amp;dates=20261202T170000Z/20261202T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-8.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261203"><time>03 dic</time><div><button class="plain" data-aula="ia">Responsabilidad administrativa</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Responsabilidad administrativa&amp;dates=20261203T170000Z/20261203T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-4.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261210"><time>10 dic</time><div><button class="plain" data-aula="ia">Transparencia y acceso a la información</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Transparencia y acceso a la información&amp;dates=20261210T170000Z/20261210T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-5.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261217"><time>17 dic</time><div><button class="plain" data-aula="ia">Auditoría de sistemas</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Auditoría de sistemas&amp;dates=20261217T170000Z/20261217T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-6.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261222"><time>22 dic</time><div><button class="plain" data-aula="ia">Taller de integración</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Taller de integración&amp;dates=20261222T170000Z/20261222T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-7.ics">Calendario de Apple (.ics)</a></details></div></article></div>`;
-const month=content.querySelector('select');month.value=state.month===11?'202612':'202611';
-month.onchange=()=>{content.querySelectorAll('[data-fecha]').forEach(el=>el.hidden=!el.dataset.fecha.startsWith(month.value));};month.onchange();
+content.innerHTML=`<div class="planner"><p>Agenda de ejemplo · 2026 · Hora argentina</p><details><summary>Suscribirme a toda la agenda</summary><a href="webcal://pruebas.ecap.com.ar/agenda-demo.ics">Calendario de Apple</a><p>En Google Calendar desde una computadora, elegí Otros calendarios, Desde URL y pegá este enlace.</p><input aria-label="URL de suscripción" readonly onclick="this.select()" value="https://pruebas.ecap.com.ar/agenda-demo.ics"></details><article data-fecha="20261105"><time>05 nov</time><div><button class="plain" data-aula="ia">Introducción a la inteligencia artificial</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Introducción a la inteligencia artificial&amp;dates=20261105T170000Z/20261105T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-0.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261112"><time>12 nov</time><div><button class="plain" data-aula="ia">Datos y decisiones públicas</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Datos y decisiones públicas&amp;dates=20261112T170000Z/20261112T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-1.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261119"><time>19 nov</time><div><button class="plain" data-aula="ia">Garantías y responsabilidad</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Garantías y responsabilidad&amp;dates=20261119T170000Z/20261119T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-2.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261120"><time>20 nov</time><div><button class="plain" data-aula="fin">El rol del sumario administrativo</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20El rol del sumario administrativo&amp;dates=20261120T170000Z/20261120T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-9.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261126"><time>26 nov</time><div><button class="plain" data-aula="ia">Prueba digital y uso de inteligencia artificial</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Prueba digital y uso de inteligencia artificial&amp;dates=20261126T170000Z/20261126T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-3.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261202"><time>02 dic</time><div><button class="plain" data-aula="control">Discrecionalidad administrativa y control</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Discrecionalidad administrativa y control&amp;dates=20261202T170000Z/20261202T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-8.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261203"><time>03 dic</time><div><button class="plain" data-aula="ia">Responsabilidad administrativa</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Responsabilidad administrativa&amp;dates=20261203T170000Z/20261203T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-4.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261210"><time>10 dic</time><div><button class="plain" data-aula="ia">Transparencia y acceso a la información</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Transparencia y acceso a la información&amp;dates=20261210T170000Z/20261210T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-5.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261217"><time>17 dic</time><div><button class="plain" data-aula="ia">Auditoría de sistemas</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Auditoría de sistemas&amp;dates=20261217T170000Z/20261217T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-6.ics">Calendario de Apple (.ics)</a></details></div></article><article data-fecha="20261222"><time>22 dic</time><div><button class="plain" data-aula="ia">Taller de integración</button><p>14:00 a 16:00 hs · Online</p><details><summary>Agregar al calendario</summary><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=ECAP%20·%20Taller de integración&amp;dates=20261222T170000Z/20261222T190000Z&amp;location=Online">Google Calendar</a><a href="/clase-7.ics">Calendario de Apple (.ics)</a></details></div></article></div>`;
+const planner=content.querySelector('.planner');
+const events=[...planner.querySelectorAll('article')];
+const subscription=planner.querySelector('details');
+subscription.querySelector('summary').textContent='Suscribirme';
+planner.innerHTML='<div class="month-head"><h1 aria-live="polite"></h1><div class="dates-nav"><button aria-label="Mes anterior">‹</button><button>Hoy</button><button aria-label="Mes siguiente">›</button></div></div><div class="month-grid"></div><dialog aria-labelledby="date-name"><form method="dialog"><button aria-label="Cerrar">×</button></form><h2 id="date-name"></h2><div class="chosen"></div></dialog>';
+planner.querySelector('.month-head').append(subscription);
+const grid=planner.querySelector('.month-grid'),popup=planner.querySelector('dialog');
+const local=new Date(new Date().toLocaleString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'}).replace(' ','T'));
+let cursor=new Date(local.getFullYear(),local.getMonth(),1);
+function paintMonth(){
+ const y=cursor.getFullYear(),m=cursor.getMonth(),offset=(cursor.getDay()+6)%7;
+ const length=new Date(y,m+1,0).getDate(),cells=Math.ceil((length+offset)/7)*7;
+ planner.querySelector('h1').textContent=cursor.toLocaleDateString('es-AR',{month:'long',year:'numeric'}).replace(/^./,v=>v.toUpperCase());
+ grid.innerHTML=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(v=>'<strong>'+v+'</strong>').join('');
+ for(let i=0;i<cells;i++){
+ const n=i-offset+1,date=new Date(y,m,n),key=String(y)+String(m+1).padStart(2,'0')+String(n).padStart(2,'0');
+ const matches=events.filter(a=>a.dataset.fecha===key);
+ const cell=document.createElement(matches.length?'button':'div');
+ cell.className='month-day';
+ if(n<1||n>length){cell.classList.add('outside');grid.append(cell);continue;}
+ cell.innerHTML='<span>'+n+'</span>';
+ if(date.toDateString()===local.toDateString())cell.setAttribute('aria-current','date');
+ if(matches.length){
+ const label=date.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+ cell.classList.add('scheduled');
+ if(new Date(y,m,n,16)<=local)cell.classList.add('elapsed');
+ const titles=matches.map(a=>a.querySelector('button').textContent);
+ cell.setAttribute('aria-label',label+', 14:00, '+titles.join(', '));
+ cell.title=titles.join(', ');
+ cell.innerHTML+='<b>14:00<em>'+titles[0]+'</em></b>';
+ cell.onclick=()=>{
+ popup.querySelector('h2').textContent=label;
+ popup.querySelector('.chosen').replaceChildren(...matches);
+ popup.showModal();
+ };
+ }
+ grid.append(cell);
+ }
+}
+popup.addEventListener('click',e=>{if(e.target===popup||e.target.closest('[data-aula]'))popup.close();});
+planner.querySelectorAll('.dates-nav button').forEach((b,i)=>b.onclick=()=>{cursor=i===1?new Date(local.getFullYear(),local.getMonth(),1):new Date(cursor.getFullYear(),cursor.getMonth()+i-1,1);paintMonth();});
+paintMonth();
 }else if(state.page==='Mensajes')content.innerHTML=r.querySelector('.board-notices').outerHTML;
 else if(state.page==='Historial')content.innerHTML='<button class="event" data-aula="fin">20 nov 2026 · Control y prevención del sumario administrativo</button>';
 icons();}
