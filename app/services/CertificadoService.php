@@ -66,7 +66,6 @@ class CertificadoService
             if(!$p || !hash_equals(self::huella($p),$huella))throw new DomainException('Los datos de la persona cambiaron. Revisalos antes de enviar.');
             if($p['correo_estado']==='enviado')return false;
             if(!self::elegible($p) && !($confirmarReenvio && $admin>0 && $p['inscripcion_estado']==='confirmada' && $p['certificado_estado']==='emitido'))throw new DomainException('Esta inscripción no admite la emisión o requiere revisar un envío incierto.');
-            if($p['ultimo_intento_en'] && strtotime($p['ultimo_intento_en'])>time()-60)throw new DomainException('Esperá un minuto antes de reintentar.');
             if(!filter_var($p['email'],FILTER_VALIDATE_EMAIL))throw new DomainException('La dirección de correo no es válida.');
             if($p['certificado_estado']!=='emitido'){
                 $name=trim($p['nombre'].' '.$p['apellido']);$pdf=CertificadoPdf::render($cfg,$name);$file=bin2hex(random_bytes(16)).'.pdf';$path=CertificadoPdf::file($file);

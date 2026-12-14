@@ -31,7 +31,6 @@ final class CorreoControl
                 $q=$this->pdo->prepare("SELECT COUNT(*) FROM correo_intentos WHERE comunicacion_id=? AND resultado='incierto'");$q->execute([$ct['id']]);
                 if ($q->fetchColumn() && !($origen==='manual' && $confirmarReenvio && $admin)) throw new DomainException('El resultado del intento anterior es incierto. Revisá el servidor de correo antes de reenviar para evitar duplicados.');
                 if ($limite && (int)$ct['intentos'] >= $limite) return false;
-                if ($origen==='manual' && $ct['ultimo_intento_en'] && strtotime($ct['ultimo_intento_en'])>time()-60) throw new DomainException('Esperá un minuto antes de volver a intentar.');
             } else {
                 $this->pdo->prepare("INSERT INTO comunicaciones_transaccionales(inscripcion_id,clase_id,tipo,destinatario_email,estado,intentos) VALUES(?,?,?,?,'pendiente',0)")->execute([$inscripcion,$clase,$tipo,$d['email']]);
                 $ct=['id'=>(int)$this->pdo->lastInsertId()];

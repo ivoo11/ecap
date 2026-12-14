@@ -823,10 +823,15 @@ class MailService
         $this->certificadoMensaje($email,$nombre,$titulo,$archivo,$rol);
     }
 
+    private ?PHPMailer $certMailer = null;
     private function certificadoMensaje(string $email,string $nombre,string $titulo,string $archivo,?string $rol=null): void
     {
         if(!is_file($archivo) || !is_readable($archivo))throw new RuntimeException('Certificado no disponible.');
-        $mail=$this->crearMailer();
+        $mail=$this->certMailer ??= $this->crearMailer();
+        $mail->SMTPKeepAlive=true;
+        $mail->clearAllRecipients();
+        $mail->clearAttachments();
+        try {
         $mail->addEmbeddedImage(__DIR__.'/../../assets/img/headermail.png','ecap_header','headermail.png');
         $mail->addAddress($email,$nombre);
         $mail->addAttachment($archivo,'Certificado-ECAP.pdf','base64','application/pdf');
@@ -848,5 +853,10 @@ class MailService
         HTML;
         $mail->AltBody="Hola {$nombre}:\n\n{$agradecimiento} {$titulo}.\n\n{$entrega}\n\nEsperamos encontrarte en nuestras próximas actividades.\n\nEquipo ECAP\nEscuela de Capacitación de la Abogacía Pública";
         if(!$mail->send())throw new RuntimeException('El servidor no confirmó el correo.');
+        } catch (Throwable $e) {
+            $this->certMailer=null;
+            $mail->smtpClose();
+            throw $e;
+        }
     }
 }

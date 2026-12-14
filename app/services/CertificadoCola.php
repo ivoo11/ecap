@@ -108,7 +108,8 @@ final class CertificadoCola
         }
     }
     public function ejecutar(PDO $pdo,int $seconds=3600,?string $onlyToken=null):void {
-        $services=['docentes'=>new CertificadoDocenteService($pdo),'participantes'=>new CertificadoService($pdo)];
+        $mail=new MailService();
+        $services=['docentes'=>new CertificadoDocenteService($pdo,$mail),'participantes'=>new CertificadoService($pdo,$mail)];
         $this->procesar(function($job,$id)use($services){
             $svc=$services[$job['destinatarios']];
             if($job['destinatarios']==='docentes')return $svc->enviar($job['edicion'],$id,$job['admin'],$job['personas'][$id],$job['revision'],false,$job['roles'][$id]);

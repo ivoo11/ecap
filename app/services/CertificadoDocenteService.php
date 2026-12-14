@@ -63,7 +63,6 @@ final class CertificadoDocenteService extends CertificadoService
             if($p['correo_estado']==='enviado')return false;
             if(!filter_var($p['email'],FILTER_VALIDATE_EMAIL))throw new DomainException('El docente necesita un correo válido antes de enviar.');
             if($p['incierto'] && !($confirmarReenvio && $admin>0))throw new DomainException('El envío no tiene resultado confirmado. Reintentá desde Control de correos.');
-            if($p['ultimo_intento_en'] && strtotime($p['ultimo_intento_en'])>time()-300)throw new DomainException('Esperá cinco minutos antes de reintentar.');
             if(!$p['certificado_id']){
                 $nombre=trim($p['nombre'].' '.$p['apellido']);$cfg['leyenda']=self::leyenda($rol);
                 $pdf=CertificadoPdf::render($cfg,$nombre);$file=bin2hex(random_bytes(16)).'.pdf';$path=CertificadoPdf::file($file);
