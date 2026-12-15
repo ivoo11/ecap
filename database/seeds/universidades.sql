@@ -71,7 +71,7 @@ VALUES
 
 ('Universidad Blas Pascal', 'UBP', 'privada', 'Córdoba', 1),
 
-('Pontificia Universidad Católica Argentina Santa María de los Buenos Aires', 'UCA', 'privada', 'Ciudad Autónoma de Buenos Aires', 1),
+('Pontificia Universidad Católica Argentina (UCA)', 'UCA', 'privada', 'Ciudad Autónoma de Buenos Aires', 1),
 
 ('Universidad Católica de Córdoba', 'UCC', 'privada', 'Córdoba', 1),
 
