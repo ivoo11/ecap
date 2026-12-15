@@ -31,7 +31,11 @@ $iconoInicio=static function(string $tipo):string {
                     <?php if($enviados<$total): ?><p><?= $pendientes ?> pendientes · <?= $fallidos ?> fallidos · <?= $revision ?> sin confirmación</p><?php endif; ?>
                     <?php if($pendientes && date('H:i')<'07:00'): ?><p>El envío comienza a las 07:00.</p><?php endif; ?>
                     <?php if($r['ultimo_aceptado']): ?><p>Último envío: <?= date('H:i',strtotime($r['ultimo_aceptado'])) ?> hs</p><?php endif; ?></div>
-                    <a class="inicio-link" href="/admin/correos/historial.php?tipo=recordatorio_clase&amp;edicion=<?= (int)$r['edicion_id'] ?>">Ver envíos</a>
+                    <div><?php foreach(['pendientes'=>'Ver pendientes','errores'=>'Ver fallidos','revision'=>'Ver sin confirmar','tardias'=>'Altas posteriores a las 07:30','aceptados'=>'Ver envíos'] as $grupo=>$label):
+if(empty($r[$grupo]))continue;
+$ancla='clase-'.$r['id'].'-'.$grupo; ?>
+<a class="inicio-link" style="display:block;padding:4px" href="/admin/correos/?edicion=<?= (int)$r['edicion_id'] ?>&amp;ver=<?= $ancla ?>#<?= $ancla ?>"><?= $label ?> (<?= (int)$r[$grupo] ?>)</a>
+<?php endforeach; ?></div>
                 </article>
             <?php endforeach; endif; ?>
             <?php if($cronCorreo['alerta']): ?><p class="inicio-alerta">Hay recordatorios pendientes y no se registró una ejecución completada hoy. <a href="/admin/correos/">Revisar recordatorios</a></p><?php endif; ?>
