@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../includes/bootstrap.php';
 require_once __DIR__.'/../../app/services/AdminForm.php';
 header('Cache-Control: no-store');
-if(!Auth::hasRole('superadmin')){http_response_code(403);exit;}
+if(!Auth::hasRole('superadmin')){http_response_code(403);exit('Se necesita el rol de superadministrador');}
 $nombre='Pontificia Universidad Católica Argentina (UCA)';
 $antes='Pontificia Universidad Católica Argentina';
 $largo=$antes.' Santa María de los Buenos Aires';
@@ -20,8 +20,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         header('Location: unificar-uca.php');exit;
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();exit('No se aplicó la unificación.');}
 }
-$rows=$pdo->query('SELECT u.id,u.nombre,u.provincia,u.activa,COUNT(p.id) AS cantidad FROM universidades u LEFT JOIN personas p ON p.universidad_id=u.id WHERE u.id IN (35,69) GROUP BY u.id,u.nombre,u.provincia,u.activa ORDER BY u.id')->fetchAll();
+$rows=$pdo->query('SELECT u.id,u.nombre,u.activa,(SELECT COUNT(*) FROM personas p WHERE p.universidad_id=u.id) AS cantidad FROM universidades u WHERE u.id IN (35,69) ORDER BY u.id')->fetchAll();
 ?>
 <meta charset="utf-8"><title>UCA · ECAP</title><h1>Unificación de la UCA</h1>
-<?php foreach($rows as $row):?><p><?= AdminForm::escape($row['nombre'].' · '.$row['provincia'].' · '.$row['cantidad'].' personas · '.($row['activa']?'Activa':'Inactiva')) ?></p><?php endforeach;?>
+<?php foreach($rows as $row):?><p><?= AdminForm::escape($row['nombre'].' · '.$row['cantidad'].' personas · '.($row['activa']?'Activa':'Inactiva')) ?></p><?php endforeach;?>
 <?php if(!empty($rows[1]['activa'])):?><form method="post"><?= Csrf::field() ?><button>Unificar egresados de la UCA</button></form><?php endif;?>
